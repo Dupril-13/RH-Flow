@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="flex justify-between items-center mb-10">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800">Tableau de bord</h1>
+            <p class="text-gray-600">Bienvenue sur RH-Flow 2026</p>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white rounded-3xl shadow p-8">
+            <p class="text-gray-500 text-sm">Total Employés</p>
+            <p class="text-5xl font-bold text-gray-800 mt-3">{{ total_employes }}</p>
+        </div>
+        <div class="bg-white rounded-3xl shadow p-8">
+            <p class="text-gray-500 text-sm">Masse Salariale</p>
+            <p class="text-5xl font-bold text-emerald-600 mt-3">{{ masse_salariale|floatformat:0 }} FCFA</p>
+        </div>
+        <div class="bg-white rounded-3xl shadow p-8">
+            <p class="text-gray-500 text-sm">Actifs</p>
+            <p class="text-5xl font-bold text-blue-600 mt-3">{{ actifs }}</p>
+        </div>
+        <div class="bg-white rounded-3xl shadow p-8">
+            <p class="text-gray-500 text-sm">En Congé / Départ</p>
+            <p class="text-5xl font-bold text-amber-600 mt-3">{{ conges|add:departs }}</p>
+        </div>
+    </div>
+
+    <!-- Derniers employés -->
+    <div class="mt-12">
+        <h2 class="text-2xl font-semibold mb-6">Derniers employés ajoutés</h2>
+        <div class="bg-white rounded-3xl shadow overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left">Nom</th>
+                        <th class="px-6 py-4 text-left">Poste</th>
+                        <th class="px-6 py-4 text-left">Département</th>
+                        <th class="px-6 py-4 text-left">Statut</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    {% for emp in recent_employes %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-5">{{ emp.nom }}</td>
+                        <td class="px-6 py-5">{{ emp.poste }}</td>
+                        <td class="px-6 py-5">{{ emp.departement.nom }}</td>
+                        <td class="px-6 py-5">
+                            <span class="px-3 py-1 rounded-full text-xs font-medium
+                                {% if emp.statut == 'ACTIF' %}bg-green-100 text-green-700{% endif %}
+                                {% if emp.statut == 'CONGE' %}bg-amber-100 text-amber-700{% endif %}
+                                {% if emp.statut == 'DEPART' %}bg-red-100 text-red-700{% endif %}">
+                                {{ emp.get_statut_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center py-12 text-gray-500">Aucun employé pour le moment.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
